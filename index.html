@@ -165,14 +165,84 @@
   <script src= "https://cdn.jsdelivr.net/npm/@supabase-js@2"></script>
   <script>
      
-const SUPABASE_URL = https://nmbnawumfjfuoqunlfts.supabase.co/rest/v1/
-const SUPABASE_KEY = SB_publishable_34mB59DyKcaVom_noL4NSg_sZhWa72Y
+const SUPABASE_URL = https://nmbnawumfjfuoqunlfts.supabase.co/rest/V1/
+const SUPABASE_KEY = Sb_publishable_34mB59DyKcaVom_noL4NSg_sZhWa72y
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
+// Afficher les messages
+function showAuthMessage(message) {
+  document.getElementById("authMessage").textContent = message;
+}
+
+// Créer un compte
+async function registerUser() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    showAuthMessage("Veuillez remplir tous les champs.");
+    return;
+  }
+
+  const { data, error } = await db.auth.signUp({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    showAuthMessage("Erreur : " + error.message);
+    return;
+  }
+
+  if (data.session) {
+    showAuthMessage("Compte créé et connexion réussie !");
+  } else {
+    showAuthMessage(
+      "Compte créé. Vérifiez votre e-mail pour confirmer votre inscription."
+    );
+  }
+}
+
+// Se connecter
+async function loginUser() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    showAuthMessage("Veuillez remplir tous les champs.");
+    return;
+  }
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    showAuthMessage("Erreur de connexion : " + error.message);
+    return;
+  }
+
+  showAuthMessage("Bienvenue sur MARKETVISION !");
+}
+
+// Se déconnecter
+async function logoutUser() {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    showAuthMessage("Erreur : " + error.message);
+    return;
+  }
+
+  showAuthMessage("Vous êtes déconnecté.");
+}
+
+// Charger les produits et les marchés
 async function loadData() {
   const productSelect = document.getElementById("product");
   const marketSelect = document.getElementById("market");
@@ -187,7 +257,7 @@ async function loadData() {
     await db.from("markets").select("id, name").order("name");
 
   if (productError || marketError) {
-    alert("Erreur de chargement des données. Vérifie la connexion Supabase.");
+    alert("Erreur de chargement des données.");
     return;
   }
 
@@ -197,9 +267,11 @@ async function loadData() {
 
   markets.forEach(item => {
     marketSelect.add(new Option(item.name, item.id));
-  });
+  }
+  );
 }
 
+// Consulter le dernier prix
 async function consult() {
   const productId = document.getElementById("product").value;
   const marketId = document.getElementById("market").value;
@@ -218,21 +290,37 @@ async function consult() {
     .maybeSingle();
 
   if (error) {
-    result.textContent = "Impossible de récupérer les prix.";
+    result.textContent = "Erreur : " + error.message;
     return;
   }
 
   if (!data) {
-    result.textContent = "Aucun prix enregistré pour ce produit sur ce marché.";
+    result.textContent =
+      "Aucun prix enregistré pour ce produit sur ce marché.";
     return;
   }
 
   result.textContent =
-    "Dernier prix : " + data.price + " " + data.currency +
-    " | Date : " + data.observation_date;
+    "Dernier prix : " + data.price + " " +
+    data.currency + " | Date : " + data.observation_date;
 }
 
-document.addEventListener("DOMContentLoaded", loadData);
+// Vérifier la session
+async function checkSession() {
+  const { data } = await db.auth.getSession();
+
+  if (data.session) {
+    showAuthMessage(
+      "Connecté : " + data.session.user.email
+    );
+  }
+}
+
+// Démarrage de l'application
+document.addEventListener("DOMContentLoaded", () => {
+  loadData();
+  checkSession();
+});
 
   </script>
 </body>
