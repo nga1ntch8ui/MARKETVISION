@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MARKETVISION - Prix agricoles</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6f4;
+      color: #19352a;
+    }
+    header {
+      background: #145c3b;
+      color: white;
+      padding: 22px 18px;
+    }
+    header h1 { margin: 0; font-size: 26px; }
+    header p { margin-bottom: 0; color: #d8eee1; }
+    main { padding: 18px; max-width: 900px; margin: auto; }
+    .welcome, .panel, .stat {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px #0000000d;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .stat strong {
+      display: block;
+      font-size: 23px;
+      color: #16834f;
+      margin-top: 8px;
+    }
+    label { display: block; margin: 12px 0 6px; }
+    select, button {
+      width: 100%;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    select { border: 1px solid #ccc; background: white; }
+    button {
+      border: 0;
+      background: #16834f;
+      color: white;
+      margin-top: 14px;
+      font-weight: bold;
+    }
+    #result {
+      margin-top: 15px;
+      padding: 14px;
+      background: #e9f5ed;
+      border-radius: 8px;
+      display: none;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #66776e;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌱 MARKETVISION</h1>
+    <p>Suivi et prévision des prix agricoles</p>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <h2>Bienvenue sur MARKETVISION</h2>
+      <p>Suivez l'évolution des prix des produits agricoles sur les marchés du Cameroun.</p>
+    </section>
+
+    <section class="stats">
+      <div class="stat">
+        Marchés de référence
+        <strong>10</strong>
+      </div>
+      <div class="stat">
+        Produits suivis
+        <strong>10</strong>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Consulter les prix</h2>
+
+      <label for="product">Choisir un produit</label>
+      <select id="product">
+        <option>Maïs</option>
+        <option>Manioc</option>
+        <option>Plantain</option>
+        <option>Tomate</option>
+        <option>Oignon</option>
+        <option>Citron</option>
+        <option>Cacao</option>
+        <option>Riz</option>
+        <option>Haricot</option>
+        <option>Arachide</option>
+      </select>
+
+      <label for="market">Choisir un marché</label>
+      <select id="market">
+        <option>Nkoteng</option>
+        <option>Yaoundé</option>
+        <option>Douala</option>
+        <option>Bafoussam</option>
+        <option>Garoua</option>
+        <option>Maroua</option>
+        <option>Bamenda</option>
+        <option>Bertoua</option>
+        <option>Ebolowa</option>
+        <option>Ngaoundéré</option>
+      </select>
+
+      <button onclick="consult()">Consulter</button>
+      <div id="result"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Prévisions agricoles</h2>
+      <p>Les prévisions de prix seront disponibles après la connexion aux données réelles des marchés.</p>
+    </section>
+  </main>
+
+  <footer>MARKETVISION © 2026 — Cameroun</footer>
+
+  <script>
+    function consult() {
+      const product = document.getElementById("product").value;
+      const market = document.getElementById("market").value;
+      const result = document.getElementById("result");
+      result.style.display = "block";
+      result.innerHTML = "<strong>" + product + "</strong> — Marché de <strong>" + market + "</strong><br>Les données de prix seront bientôt disponibles.";
+    }
+  </script>
+</body>
+</html>
