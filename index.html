@@ -134,15 +134,78 @@
   </main>
 
   <footer>MARKETVISION © 2026 — Cameroun</footer>
-
+  <script src= "https://cdn.jsdelivr.net/npm/@supabase-js@2"></script>
   <script>
-    function consult() {
-      const product = document.getElementById("product").value;
-      const market = document.getElementById("market").value;
-      const result = document.getElementById("result");
-      result.style.display = "block";
-      result.innerHTML = "<strong>" + product + "</strong> — Marché de <strong>" + market + "</strong><br>Les données de prix seront bientôt disponibles.";
-    }
+     
+const SUPABASE_URL = https://nmbnawumfjfuoqunlfts.supabase.co/rest/v1/
+const SUPABASE_KEY = SB_publishable_34mB59DyKcaVom_noL4NSg_sZhWa72Y
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function loadData() {
+  const productSelect = document.getElementById("product");
+  const marketSelect = document.getElementById("market");
+
+  productSelect.innerHTML = "";
+  marketSelect.innerHTML = "";
+
+  const { data: products, error: productError } =
+    await db.from("products").select("id, name").order("name");
+
+  const { data: markets, error: marketError } =
+    await db.from("markets").select("id, name").order("name");
+
+  if (productError || marketError) {
+    alert("Erreur de chargement des données. Vérifie la connexion Supabase.");
+    return;
+  }
+
+  products.forEach(item => {
+    productSelect.add(new Option(item.name, item.id));
+  });
+
+  markets.forEach(item => {
+    marketSelect.add(new Option(item.name, item.id));
+  });
+}
+
+async function consult() {
+  const productId = document.getElementById("product").value;
+  const marketId = document.getElementById("market").value;
+  const result = document.getElementById("result");
+
+  result.style.display = "block";
+  result.textContent = "Recherche des prix...";
+
+  const { data, error } = await db
+    .from("prices")
+    .select("price, currency, observation_date")
+    .eq("product_id", productId)
+    .eq("market_id", marketId)
+    .order("observation_date", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    result.textContent = "Impossible de récupérer les prix.";
+    return;
+  }
+
+  if (!data) {
+    result.textContent = "Aucun prix enregistré pour ce produit sur ce marché.";
+    return;
+  }
+
+  result.textContent =
+    "Dernier prix : " + data.price + " " + data.currency +
+    " | Date : " + data.observation_date;
+}
+
+document.addEventListener("DOMContentLoaded", loadData);
+
   </script>
 </body>
 </html>
