@@ -229,7 +229,7 @@ async function loginUser() {
 
   showAuthMessage("Bienvenue sur MARKETVISION !");
 }
- await loadData();
+
 // Se déconnecter
 async function logoutUser() {
   const { error } = await db.auth.signOut();
