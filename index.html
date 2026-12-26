@@ -257,10 +257,15 @@ async function loadData() {
     await db.from("markets").select("id, name").order("name");
 
   if (productError || marketError) {
-    alert("Erreur de chargement des données.");
-    return;
-  }
-
+  alert(
+    "Erreur produits : " +
+    (productError ? productError.message : "Aucune") +
+    "\nErreur marchés : " +
+    (marketError ? marketError.message : "Aucune")
+  );
+  return;
+}
+  
   products.forEach(item => {
     productSelect.add(new Option(item.name, item.id));
   });
