@@ -327,27 +327,46 @@ document.addEventListener("DOMContentLoaded", () => {
   checkSession();
 });
 async function testBusinessAccess() {
-  const { data, error } = await supabase.rpc(
-    'get_market_prices',
-    {
-      p_product_id: 'e92c89ae-8ec3-4928-9014-9bbcfae86f92',
-      p_market_id: null
+  alert("Début du test BUSINESS...");
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabase.auth.getSession();
+
+    if (sessionError) {
+      alert("Erreur session : " + sessionError.message);
+      return;
     }
-  );
 
-  if (error) {
-    alert("Erreur : " + error.message);
-    console.error(error);
-    return;
+    if (!sessionData.session) {
+      alert("Aucun utilisateur connecté !");
+      return;
+    }
+
+    alert("Utilisateur connecté. Vérification BUSINESS...");
+
+    const { data, error } = await supabase.rpc(
+      'get_market_prices',
+      {
+        p_product_id: 'e92c89ae-8ec3-4928-9014-9bbcfae86f92',
+        p_market_id: null
+      }
+    );
+
+    if (error) {
+      alert("Erreur Supabase : " + error.message);
+      return;
+    }
+
+    alert("Accès BUSINESS autorisé ! Prix trouvés : " + data.length);
+    console.log(data);
+
+  } catch (err) {
+    alert("Erreur JavaScript : " + err.message);
   }
-
-  console.log("Comparaison des marchés :", data);
-  alert("Accès BUSINESS autorisé ! Consulte la console pour les résultats.");
-}
+          }
   </script>
-  <button
-  type="button"
-  onclick="alert('Le bouton MARKETVISION fonctionne !')">
+<button type="button" onclick="testBusinessAccess()">
   Tester accès BUSINESS
 </button>
 </body>
