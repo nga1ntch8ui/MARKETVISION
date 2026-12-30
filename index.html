@@ -326,7 +326,24 @@ document.addEventListener("DOMContentLoaded", () => {
   loadData();
   checkSession();
 });
+async function testBusinessAccess() {
+  const { data, error } = await supabase.rpc(
+    'get_market_prices',
+    {
+      p_product_id: 'e92c89ae-8ec3-4928-9014-9bbcfae86f92',
+      p_market_id: null
+    }
+  );
 
+  if (error) {
+    alert("Erreur : " + error.message);
+    console.error(error);
+    return;
+  }
+
+  console.log("Comparaison des marchés :", data);
+  alert("Accès BUSINESS autorisé ! Consulte la console pour les résultats.");
+}
   </script>
 </body>
 </html>
