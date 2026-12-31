@@ -379,6 +379,87 @@ async function testBusinessAccess() {
   }
 }
 
+async function compareMarkets() {
+  const productId = document.getElementById("product").value;
+  const resultDiv = document.getElementById("comparisonResult");
+
+  if (!productId) {
+    alert("Veuillez sélectionner un produit.");
+    return;
+  }
+
+  resultDiv.style.display = "block";
+  resultDiv.innerHTML = "Chargement des prix des marchés...";
+
+  try {
+    const { data, error } = await db.rpc(
+      "get_market_prices",
+      {
+        p_product_id: productId,
+        p_market_id: null
+      }
+    );
+
+    if (error) {
+      resultDiv.innerHTML =
+        "<p>Accès refusé : la comparaison multi-marchés nécessite un abonnement payant.</p>";
+      console.error(error);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      resultDiv.innerHTML =
+        "<p>Aucun prix enregistré pour ce produit.</p>";
+      return;
+    }
+
+    data.sort((a, b) => Number(a.price) - Number(b.price));
+
+    let html = `
+      <h3>Comparaison des marchés</h3>
+      <table style="width:100%; border-collapse:collapse;">
+        <tr>
+          <th style="border:1px solid #ccc; padding:8px;">Marché</th>
+          <th style="border:1px solid #ccc; padding:8px;">Prix</th>
+          <th style="border:1px solid #ccc; padding:8px;">Date</th>
+        </tr>
+    `;
+
+    data.forEach((item, index) => {
+      const style = index === 0 && data.length > 1
+        ? "background:#d9f2df; font-weight:bold;"
+        : "";
+
+      html += `
+        <tr style="${style}">
+          <td style="border:1px solid #ccc; padding:8px;">
+            ${item.market_name}
+          </td>
+          <td style="border:1px solid #ccc; padding:8px;">
+            ${Number(item.price).toLocaleString("fr-FR")} ${item.currency}
+          </td>
+          <td style="border:1px solid #ccc; padding:8px;">
+            ${item.observation_date}
+          </td>
+        </tr>
+      `;
+    });
+
+    html += "</table>";
+
+    if (data.length > 1) {
+      html += "<p>Le marché le moins cher est mis en évidence en vert.</p>";
+    }
+
+    resultDiv.innerHTML = html;
+
+  } catch (err) {
+    console.error(err);
+    resultDiv.innerHTML =
+      "<p>Une erreur est survenue pendant la comparaison.</p>";
+  }
+}
+    
   </script>
 <button type="button" onclick="testBusinessAccess()">
   Tester accès BUSINESS
